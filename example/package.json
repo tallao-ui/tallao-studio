@@ -1,0 +1,21 @@
+{
+  "name": "tallao-studio-example",
+  "private": true,
+  "type": "module",
+  "description": "A small SvelteKit 3 + tallao page to try tallao Studio on",
+  "scripts": {
+    "dev": "vite dev --port 4420 --strictPort"
+  },
+  "dependencies": {
+    "tallao": "^0.8.0"
+  },
+  "devDependencies": {
+    "@sveltejs/adapter-static": "^4.0.1",
+    "@sveltejs/kit": "^3.1.1",
+    "@sveltejs/vite-plugin-svelte": "^7.0.0",
+    "svelte": "^5.57.1",
+    "tallao-studio": "link:..",
+    "typescript": "^6.0.0",
+    "vite": "^8.0.12"
+  }
+}
