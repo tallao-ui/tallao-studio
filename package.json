@@ -1,0 +1,26 @@
+{
+  "name": "tallao-studio",
+  "version": "0.1.0",
+  "description": "Edit a running Svelte 5 page by pointing at it: your coding agent changes the source. Free companion of the tallao UI kit",
+  "keywords": ["svelte", "svelte5", "sveltekit", "vite-plugin", "visual-editing", "claude-code", "ai", "tallao"],
+  "license": "MIT",
+  "author": "Victor Antinori Broce (https://github.com/vigogami)",
+  "homepage": "https://github.com/tallao-ui/tallao-studio#readme",
+  "bugs": { "url": "https://github.com/tallao-ui/tallao-studio/issues" },
+  "repository": { "type": "git", "url": "git+https://github.com/tallao-ui/tallao-studio.git" },
+  "type": "module",
+  "packageManager": "pnpm@10.29.2",
+  "engines": { "node": ">=22" },
+  "exports": {
+    ".": { "types": "./src/index.d.ts", "default": "./src/index.js" }
+  },
+  "types": "./src/index.d.ts",
+  "bin": { "tallao-studio": "bin/tallao-studio.mjs" },
+  "files": ["src", "bin", "README.md", "LICENSE"],
+  "scripts": {
+    "test": "node --test"
+  },
+  "peerDependencies": {
+    "vite": ">=6"
+  }
+}
