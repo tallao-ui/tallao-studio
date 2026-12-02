@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" width="1200" height="600" role="img" aria-labelledby="t d">
+<title id="t">tallao Studio</title>
+<desc id="d">tallao Studio in action. A page runs in the browser with a card and a button labelled Re-run. The cursor points at the button; Studio outlines it and shows its place in the source, the Button component at src/routes/+page.svelte line 16. In the Studio panel the request reads: Rename this button to "Run again". The agent edits src/routes/+page.svelte, the panel says done, and the button on the page now reads Run again.</desc>
+<style>
+.s{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif}
+.m{font-family:ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace}
+/* The resting state is the end of the story; the animations replay it. */
+.cursor{animation:cursor 8s ease-in-out infinite}
+.sel{animation:sel 8s infinite}
+.type{transform-box:fill-box;transform-origin:left center;animation:type 8s linear infinite}
+.l1{animation:l1 8s infinite}.l2{animation:l2 8s infinite}.l3{animation:l3 8s infinite}
+.old{opacity:0;animation:old 8s infinite}.new{animation:new 8s infinite}
+.send{animation:send 8s infinite}
+@keyframes cursor{0%{transform:translate(260px,-190px)}16%,90%{transform:translate(0,0)}100%{transform:translate(260px,-190px)}}
+@keyframes sel{0%,15%{opacity:0}18%,92%{opacity:1}97%,100%{opacity:0}}
+@keyframes type{0%,22%{transform:scaleX(0)}46%,92%{transform:scaleX(1)}97%,100%{transform:scaleX(0)}}
+@keyframes send{0%,47%{opacity:1}49%,51%{opacity:.55}53%,100%{opacity:1}}
+@keyframes l1{0%,52%{opacity:0}55%,92%{opacity:1}97%,100%{opacity:0}}
+@keyframes l2{0%,60%{opacity:0}63%,92%{opacity:1}97%,100%{opacity:0}}
+@keyframes l3{0%,67%{opacity:0}70%,92%{opacity:1}97%,100%{opacity:0}}
+@keyframes old{0%,67%{opacity:1}69%,95%{opacity:0}98%,100%{opacity:1}}
+@keyframes new{0%,67%{opacity:0}69%,95%{opacity:1}98%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.cursor,.sel,.type,.l1,.l2,.l3,.old,.new,.send{animation:none}}
+</style>
+<rect x="1" y="1" width="1198" height="598" rx="28" fill="#0f1520" stroke="#2a3446" stroke-width="2"/>
+<text class="s" x="56" y="96" font-size="52" font-weight="800" fill="#c084fc">tallao Studio</text>
+<text class="s" x="56" y="136" font-size="21" fill="#a8b3c4">Point at your running Svelte page. Say what should change. Your agent edits the source.</text>
+<rect x="800" y="56" width="344" height="50" rx="14" fill="#161e2c" stroke="#2a3446" stroke-width="2"/>
+<text class="m" x="820" y="88" font-size="18" fill="#f1f5f9"><tspan fill="#c084fc">$</tspan> pnpm add -D tallao-studio</text>
+
+<!-- browser -->
+<rect x="56" y="170" width="640" height="384" rx="16" fill="#0b1018" stroke="#2a3446" stroke-width="2"/>
+<path d="M57 210 H695" stroke="#2a3446" stroke-width="2"/>
+<circle cx="82" cy="190" r="6" fill="#f87171"/><circle cx="102" cy="190" r="6" fill="#fbbf24"/><circle cx="122" cy="190" r="6" fill="#4ade80"/>
+<rect x="150" y="179" width="300" height="22" rx="11" fill="#161e2c"/>
+<text class="m" x="166" y="195" font-size="13" fill="#a8b3c4">localhost:5173</text>
+<text class="s" x="88" y="256" font-size="26" font-weight="700" fill="#f1f5f9">Release checklist</text>
+<rect x="88" y="276" width="576" height="170" rx="14" fill="#161e2c" stroke="#2a3446" stroke-width="2"/>
+<text class="s" x="112" y="314" font-size="18" font-weight="700" fill="#f1f5f9">Nightly build</text>
+<text class="s" x="112" y="346" font-size="16" fill="#a8b3c4">184 of 187 checks passed.</text>
+<rect x="112" y="368" width="130" height="40" rx="10" fill="#a855f7"/>
+<text class="s old" x="177" y="394" font-size="16" font-weight="600" fill="#fff" text-anchor="middle">Re-run</text>
+<text class="s new" x="177" y="394" font-size="16" font-weight="600" fill="#fff" text-anchor="middle">Run again</text>
+<g class="sel">
+  <rect x="105" y="361" width="144" height="54" rx="13" fill="#c084fc" fill-opacity=".12" stroke="#c084fc" stroke-width="2"/>
+  <rect x="105" y="421" width="300" height="24" rx="6" fill="#c084fc"/>
+  <text class="m" x="115" y="438" font-size="13" fill="#1a0b2e">&lt;Button&gt; src/routes/+page.svelte:16</text>
+</g>
+<rect x="580" y="506" width="96" height="32" rx="16" fill="#a855f7"/>
+<text class="s" x="628" y="527" font-size="14" font-weight="600" fill="#fff" text-anchor="middle">◎ Studio</text>
+<g class="cursor">
+  <path d="M232 398 l0 26 l7 -7 l5 11 l5 -2 l-5 -11 l10 0 z" fill="#f1f5f9" stroke="#0b1018" stroke-width="1.5"/>
+</g>
+
+<!-- Studio panel -->
+<rect x="724" y="170" width="420" height="384" rx="16" fill="#161e2c" stroke="#2a3446" stroke-width="2"/>
+<text class="s" x="748" y="206" font-size="17" font-weight="700" fill="#f1f5f9">tallao Studio</text>
+<text class="m" x="748" y="234" font-size="13" fill="#a8b3c4">&lt;Button&gt; src/routes/+page.svelte:16:6</text>
+<text class="s" x="748" y="272" font-size="15" font-weight="600" fill="#f1f5f9">What should change?</text>
+<rect x="748" y="284" width="372" height="72" rx="10" fill="#0f1520" stroke="#c084fc" stroke-width="2"/>
+<clipPath id="typing"><rect class="type" x="760" y="296" width="352" height="28"/></clipPath>
+<text class="s" x="764" y="316" font-size="15" fill="#f1f5f9" clip-path="url(#typing)">Rename this button to "Run again".</text>
+<rect x="892" y="372" width="72" height="34" rx="9" fill="none" stroke="#2a3446" stroke-width="2"/>
+<text class="s" x="928" y="394" font-size="14" fill="#f1f5f9" text-anchor="middle">Close</text>
+<g class="send">
+  <rect x="974" y="372" width="146" height="34" rx="9" fill="#a855f7"/>
+  <text class="s" x="1047" y="394" font-size="14" font-weight="600" fill="#fff" text-anchor="middle">Send to claude</text>
+</g>
+<path d="M748 426 H1120" stroke="#2a3446" stroke-width="2"/>
+<text class="m l1" x="748" y="454" font-size="13" fill="#a8b3c4">→ Edit src/routes/+page.svelte</text>
+<text class="m l2" x="748" y="478" font-size="13" fill="#a8b3c4">Renamed the button.</text>
+<text class="s l3" x="748" y="518" font-size="15" font-weight="600" fill="#4ade80">✓ Done. The page reloaded by itself.</text>
+</svg>

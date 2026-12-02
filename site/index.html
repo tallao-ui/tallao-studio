@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>tallao Studio — point at your page, your agent edits the source</title>
+    <meta
+      name="description"
+      content="tallao Studio is a free Vite plugin for Svelte 5: click an element on your running page, say what should change, and the coding agent you already use edits the .svelte source. MIT."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="tallao Studio — point, ask, shipped" />
+    <meta property="og:description" content="Click an element on your running Svelte page, say what should change, and your coding agent edits the source. Free and MIT." />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#07070a" />
+    <link rel="icon" href="brand/tallao-mark-32.png" type="image/png" sizes="32x32" />
+    <link rel="icon" href="brand/tallao-mark-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="brand/tallao-mark-180.png" />
+    <link rel="preload" href="fonts/urbanist.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
+    <script>
+      document.documentElement.classList.add("js");
+    </script>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <canvas id="field" aria-hidden="true"></canvas>
+
+    <header class="bar">
+      <div class="bar-in">
+        <a class="brand" href="#top"><img src="brand/tallao-mark-64.png" width="28" height="28" alt="" decoding="async" />tallao <span>Studio</span></a>
+        <nav aria-label="Sections">
+          <a href="#how">How it works</a>
+          <a href="#agents">Agents</a>
+          <a href="#security">Security</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+        <a class="btn btn-accent btn-sm" href="#start">Get started</a>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- 1 · Hero -->
+      <section class="hero" id="top" data-shape="cursor">
+        <div class="wrap">
+          <p class="eyebrow"><span class="dot"></span> v0.1 · free · MIT · for Svelte 5</p>
+          <h1 class="display"><span class="line">Point. Ask.</span><span class="line accent">Shipped.</span></h1>
+          <div class="hero-row">
+            <p class="lede">
+              Click anything on your running Svelte page and say what should change. tallao Studio hands it to the coding agent you
+              already use, which edits the <code>.svelte</code> source. The page reloads by itself.
+            </p>
+            <div class="ctas">
+              <a class="btn btn-accent" href="#start">Get started <span aria-hidden="true">→</span></a>
+              <a class="btn btn-ghost" href="https://github.com/tallao-ui/tallao-studio">View on GitHub</a>
+            </div>
+          </div>
+          <ul class="stats" aria-label="At a glance">
+            <li><b>0</b><span>model keys: it runs your agent</span></li>
+            <li><b>1</b><span>click to the right source line</span></li>
+            <li><b>4</b><span>checks before any change</span></li>
+            <li><b>0</b><span>bytes added to your build</span></li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 2 · Works with -->
+      <section class="strip" aria-label="Works with" data-shape="scatter">
+        <div class="marquee" aria-hidden="true">
+          <div class="track">
+            <span>Svelte 5</span><i></i><span>SvelteKit 3</span><i></i><span>Vite</span><i></i><span>Claude Code</span><i></i><span>Codex CLI</span><i></i><span>tallao</span><i></i><span>your own agent</span><i></i>
+            <span>Svelte 5</span><i></i><span>SvelteKit 3</span><i></i><span>Vite</span><i></i><span>Claude Code</span><i></i><span>Codex CLI</span><i></i><span>tallao</span><i></i><span>your own agent</span><i></i>
+          </div>
+        </div>
+        <p class="sr-only">Works with Svelte 5, SvelteKit 3, Vite, Claude Code, Codex CLI (experimental), the tallao kit and any agent that reads a prompt on stdin.</p>
+      </section>
+
+      <!-- 3 · Numbers -->
+      <section class="numbers" data-shape="scatter">
+        <div class="wrap grid-3">
+          <div class="num"><b data-count="1">1</b><span>click. Svelte marks every element with its source line; Studio reads it.</span></div>
+          <div class="num"><b data-count="10" data-suffix=" min">10 min</b><span>hard limit per change. Stop kills the agent at once.</span></div>
+          <div class="num"><b data-count="100" data-suffix="%">100%</b><span>local. Nothing leaves your machine that your agent would not send anyway.</span></div>
+        </div>
+      </section>
+
+      <!-- 4 · How it works (pinned) -->
+      <section class="how" id="how" data-shape="none">
+        <div class="how-pin">
+          <div class="wrap how-grid">
+            <div class="how-copy">
+              <p class="eyebrow">How it works</p>
+              <ol class="steps">
+                <li data-step="0">
+                  <h3>Select</h3>
+                  <p>Click <b>◎ Studio</b> or press <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>, then hover. Studio outlines the element and names its place in your source, even inside a library component.</p>
+                </li>
+                <li data-step="1">
+                  <h3>Ask</h3>
+                  <p>Say what should change, in your words. <kbd>Ctrl</kbd>+<kbd>Enter</kbd> sends it with the file, the line and the element.</p>
+                </li>
+                <li data-step="2">
+                  <h3>Your agent edits</h3>
+                  <p>Claude Code (or Codex, or any command) gets the prompt on stdin and edits the <code>.svelte</code> file. Its progress streams into the panel.</p>
+                </li>
+                <li data-step="3">
+                  <h3>The page updates</h3>
+                  <p>Vite reloads what changed. No copy and paste, no hunting for the file, no context switch.</p>
+                </li>
+              </ol>
+            </div>
+            <div class="demo" data-step="0" aria-hidden="true">
+              <div class="win">
+                <div class="win-bar"><i></i><i></i><i></i><span>localhost:5173</span></div>
+                <div class="win-body">
+                  <p class="d-h">Release checklist</p>
+                  <div class="d-card">
+                    <p class="d-t">Nightly build</p>
+                    <p class="d-s">184 of 187 checks passed.</p>
+                    <span class="d-btn"><span class="old">Re-run</span><span class="new">Run again</span></span>
+                    <span class="d-sel"></span>
+                    <span class="d-chip">&lt;Button&gt; src/routes/+page.svelte:16</span>
+                  </div>
+                  <span class="d-cursor"></span>
+                  <span class="d-pill">◎ Studio</span>
+                </div>
+              </div>
+              <div class="panel">
+                <p class="p-t">tallao Studio</p>
+                <p class="p-w">&lt;Button&gt; src/routes/+page.svelte:16:6</p>
+                <p class="p-l">What should change?</p>
+                <div class="p-box"><span class="p-type">Rename this button to “Run again”.</span><span class="caret"></span></div>
+                <div class="p-log">
+                  <span class="lg l1">→ Edit src/routes/+page.svelte</span>
+                  <span class="lg l2 diff"><i>-</i> &lt;Button size="sm"&gt;Re-run&lt;/Button&gt;</span>
+                  <span class="lg l3 diff add"><i>+</i> &lt;Button size="sm"&gt;Run again&lt;/Button&gt;</span>
+                  <span class="lg l4 ok">✓ Done. The page reloaded by itself.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="how-progress" aria-hidden="true"><span></span></div>
+        </div>
+      </section>
+
+      <!-- 5 · Statement -->
+      <section class="statement" data-shape="scatter">
+        <div class="wrap">
+          <p class="reveal">Your agent. Your keys. Your code. Studio only points it at the right line, and gets out of the way.</p>
+        </div>
+      </section>
+
+      <!-- 6 · Agents -->
+      <section class="agents" id="agents" data-shape="brackets">
+        <div class="wrap">
+          <p class="eyebrow">Agents</p>
+          <h2 class="h2">Bring the one you use.</h2>
+          <div class="cards">
+            <article class="card in">
+              <p class="tag ok">default</p>
+              <h3>Claude Code</h3>
+              <p>Runs <code>claude -p</code> with edits accepted and progress as <code>stream-json</code>. Any tool that would need your approval is refused: nobody is there to answer.</p>
+            </article>
+            <article class="card in">
+              <p class="tag warn">experimental</p>
+              <h3>Codex CLI</h3>
+              <p><code>agent: "codex"</code> runs <code>codex exec --full-auto -</code> with the prompt on stdin.</p>
+            </article>
+            <article class="card in">
+              <p class="tag">anything</p>
+              <h3>Your command</h3>
+              <p><code>{ command, args }</code>. The prompt arrives on stdin; each line it prints shows in the panel.</p>
+            </article>
+          </div>
+          <p class="tip">With the free tallao MCP (<code>npx tallao mcp</code>) your agent reads each component's real props instead of guessing.</p>
+        </div>
+      </section>
+
+      <!-- 7 · Security -->
+      <section class="security" id="security" data-shape="shield">
+        <div class="scan" aria-hidden="true"><span></span></div>
+        <div class="wrap">
+          <p class="eyebrow">Security</p>
+          <h2 class="h2">Strict, because it starts an agent.</h2>
+          <p class="sub">A request is accepted only when all four checks pass.</p>
+          <ol class="checks">
+            <li class="in"><b>Loopback host</b><span>localhost, 127.0.0.1, [::1] or *.localhost. Not your network, even with <code>vite --host</code>; not DNS rebinding.</span></li>
+            <li class="in"><b>Same origin</b><span>The request comes from the dev server's own page, never from another site open in your browser.</span></li>
+            <li class="in"><b>JSON + token</b><span>A JSON <code>POST</code> carrying a random token minted by this server process.</span></li>
+            <li class="in"><b>Project files only</b><span>A <code>.svelte</code> file inside your project and outside <code>node_modules</code>.</span></li>
+          </ol>
+          <p class="sub small">Your words reach the agent on stdin, never through a shell. One change at a time. The plugin is <code>apply: "serve"</code>: it does not exist in <code>vite build</code>.</p>
+        </div>
+      </section>
+
+      <!-- 8 · Quick start -->
+      <section class="start" id="start" data-shape="scatter">
+        <div class="wrap">
+          <p class="eyebrow">Quick start</p>
+          <h2 class="h2">Three steps. One minute.</h2>
+          <ol class="setup">
+            <li class="in">
+              <p><b>1</b> Install <span class="muted">(from GitHub until the npm release)</span></p>
+              <div class="code"><pre><code>pnpm add -D github:tallao-ui/tallao-studio</code></pre><button type="button" class="copy">Copy</button></div>
+            </li>
+            <li class="in">
+              <p><b>2</b> Add the plugin</p>
+              <div class="tabs" role="tablist" aria-label="Project type">
+                <button type="button" role="tab" id="tab-kit" aria-selected="true" aria-controls="pane-kit">SvelteKit 3</button>
+                <button type="button" role="tab" id="tab-vite" aria-selected="false" aria-controls="pane-vite" tabindex="-1">Svelte + Vite</button>
+              </div>
+              <div class="code" role="tabpanel" id="pane-kit" aria-labelledby="tab-kit"><pre><code><span class="k">import</span> { sveltekit } <span class="k">from</span> <span class="s">"@sveltejs/kit/vite"</span>;
+<span class="k">import</span> { tallaoStudio } <span class="k">from</span> <span class="s">"tallao-studio"</span>;
+<span class="k">import</span> { defineConfig } <span class="k">from</span> <span class="s">"vite"</span>;
+
+<span class="k">export default</span> defineConfig({
+  plugins: [tallaoStudio(), sveltekit()],
+});</code></pre><button type="button" class="copy">Copy</button></div>
+              <div class="code" role="tabpanel" id="pane-vite" aria-labelledby="tab-vite" hidden><pre><code><span class="k">import</span> { svelte } <span class="k">from</span> <span class="s">"@sveltejs/vite-plugin-svelte"</span>;
+<span class="k">import</span> { tallaoStudio } <span class="k">from</span> <span class="s">"tallao-studio"</span>;
+<span class="k">import</span> { defineConfig } <span class="k">from</span> <span class="s">"vite"</span>;
+
+<span class="k">export default</span> defineConfig({
+  plugins: [tallaoStudio(), svelte()],
+});</code></pre><button type="button" class="copy">Copy</button></div>
+            </li>
+            <li class="in">
+              <p><b>3</b> Run your dev server and press <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd></p>
+              <div class="code"><pre><code>pnpm dev</code></pre><button type="button" class="copy">Copy</button></div>
+            </li>
+          </ol>
+          <p class="sub small">Not sure your agent is installed? <code>npx tallao-studio doctor</code> tells you.</p>
+        </div>
+      </section>
+
+      <!-- 9 · Principles -->
+      <section class="principles" data-shape="scatter">
+        <div class="wrap grid-3 stagger">
+          <article class="pr in">
+            <span class="ico" aria-hidden="true">◎</span>
+            <span class="fill" aria-hidden="true"><i></i></span>
+            <h3>Precise</h3>
+            <p>It changes the line you pointed at, in your file. A click on a tallao Button lands on the page that uses it, not in <code>node_modules</code>.</p>
+          </article>
+          <article class="pr in">
+            <span class="ico" aria-hidden="true">⌂</span>
+            <span class="fill" aria-hidden="true"><i></i></span>
+            <h3>Local</h3>
+            <p>No account, no server of ours, no tokens to buy. It only runs inside <code>vite dev</code>, on your machine.</p>
+          </article>
+          <article class="pr in">
+            <span class="ico" aria-hidden="true">✦</span>
+            <span class="fill" aria-hidden="true"><i></i></span>
+            <h3>Free</h3>
+            <p>MIT, like the tallao kit. Written from scratch. Use it, fork it, ship it.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- 10 · FAQ -->
+      <section class="faq" id="faq" data-shape="scatter">
+        <div class="wrap narrow">
+          <p class="eyebrow">FAQ</p>
+          <h2 class="h2">Questions</h2>
+          <details>
+            <summary>Does my code go anywhere?</summary>
+            <p>Only where your agent sends it. Studio talks to nothing on the internet: it hands a prompt to the agent process on your machine, the same as typing it in your terminal.</p>
+          </details>
+          <details>
+            <summary>Do I need the tallao kit?</summary>
+            <p>No. Any Svelte 5 app works. With tallao the agent is told to use its components and check their props, which makes the changes better.</p>
+          </details>
+          <details>
+            <summary>React? Vue?</summary>
+            <p>Not now. Studio relies on Svelte 5's dev metadata to map a click to a line of source.</p>
+          </details>
+          <details>
+            <summary>Will it show up in production?</summary>
+            <p>No. The plugin only applies to <code>vite dev</code>; a build contains none of it.</p>
+          </details>
+          <details>
+            <summary>Can I undo a change?</summary>
+            <p>With git, as with any edit your agent makes. A change history with one-click undo is on the roadmap.</p>
+          </details>
+          <details>
+            <summary>What is coming next?</summary>
+            <p>Editing texts and tallao tokens by hand with live preview, a change history, and starting from the licensed tallao EE page templates.</p>
+          </details>
+        </div>
+      </section>
+
+      <!-- 11 · Final -->
+      <section class="final" data-shape="crosshair">
+        <div class="wrap">
+          <h2 class="display small"><span class="line">Point at it.</span></h2>
+          <div class="code wide"><pre><code>pnpm add -D github:tallao-ui/tallao-studio</code></pre><button type="button" class="copy">Copy</button></div>
+          <div class="ctas center">
+            <a class="btn btn-accent" href="https://github.com/tallao-ui/tallao-studio">Star it on GitHub</a>
+            <a class="btn btn-ghost" href="https://github.com/tallao-ui/tallao">Meet the tallao kit</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <div class="wrap foot-in">
+        <a class="brand" href="#top"><img src="brand/tallao-mark-64.png" width="24" height="24" alt="" decoding="async" />tallao <span>Studio</span></a>
+        <nav aria-label="Footer">
+          <a href="https://github.com/tallao-ui/tallao-studio">GitHub</a>
+          <a href="https://github.com/tallao-ui/tallao">tallao kit</a>
+          <a href="https://github.com/tallao-ui/tallao-studio/blob/main/LICENSE">MIT licence</a>
+        </nav>
+        <p class="muted">Fonts: Urbanist, Inter and JetBrains Mono, SIL OFL 1.1.</p>
+      </div>
+    </footer>
+
+    <script src="app.js" defer></script>
+  </body>
+</html>
