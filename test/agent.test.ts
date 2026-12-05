@@ -3,12 +3,13 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { agentConfig, buildPrompt, describeClaudeEvent, resolveCommand, runAgent } from "../src/agent.js";
+import { agentConfig, buildPrompt, describeClaudeEvent, resolveCommand, runAgent } from "../src/agent.ts";
 
 test("agent configs", () => {
   assert.equal(agentConfig().command, "claude");
   assert.equal(agentConfig("codex").command, "codex");
   assert.throws(() => agentConfig("nope"));
+  assert.throws(() => agentConfig("toString"));
   assert.deepEqual(agentConfig({ command: "/bin/my-agent" }).args, []);
 });
 
@@ -47,7 +48,7 @@ test("runAgent gives the prompt on stdin and streams the output", async () => {
     script,
     `let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{console.log("got: "+s.split("\\n")[0]);console.log("changed it");});`,
   );
-  const lines = [];
+  const lines: string[] = [];
   const r = await runAgent({
     config: { name: "fake", command: process.execPath, args: [script], format: "text" },
     prompt: "first line; $(rm -rf /) && \"quotes\"\nsecond",
@@ -68,6 +69,6 @@ test("runAgent stops when aborted and reports a missing command", async () => {
   const p = runAgent({ config: { name: "slow", command: process.execPath, args: [script], format: "text" }, prompt: "", cwd: dir, signal: ctrl.signal, onLine() {} });
   setTimeout(() => ctrl.abort(), 200);
   assert.deepEqual(await p, { ok: false, message: "Stopped." });
-  const missing = await runAgent({ config: { name: "x", command: "definitely-not-a-command-xyz", args: [] }, prompt: "", cwd: dir, signal: ctrl.signal, onLine() {} });
+  const missing = await runAgent({ config: { name: "x", command: "definitely-not-a-command-xyz", args: [], format: "text" }, prompt: "", cwd: dir, signal: ctrl.signal, onLine() {} });
   assert.equal(missing.ok, false);
 });

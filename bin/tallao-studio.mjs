@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // The `tallao-studio` command: setup help and a check that the agent can be found.
 import { readFileSync } from "node:fs";
-import { AGENTS, resolveCommand } from "../src/agent.js";
+import { AGENTS, resolveCommand } from "../dist/agent.js";
 
 const [cmd] = process.argv.slice(2);
 const version = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;

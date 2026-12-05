@@ -1,0 +1,21 @@
+{
+  // Type-checks the sources and the tests (pnpm check). The sources import each other with .ts
+  // extensions, so Node runs them as they are (type stripping, for the tests) and tsc rewrites
+  // them to .js when it builds dist/ (tsconfig.build.json).
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "types": ["node"],
+    "strict": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "rewriteRelativeImportExtensions": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "skipLibCheck": true
+  },
+  "include": ["src", "test"]
+}

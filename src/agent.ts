@@ -4,6 +4,25 @@
 import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import type { Edit } from "./guard.ts";
+
+/** How the agent writes its progress: plain lines, or Claude Code's stream-json events. */
+export type AgentFormat = "text" | "claude-stream";
+
+/** Your own agent: a command, its fixed arguments, and how it writes its progress. */
+export interface AgentSpec {
+  command: string;
+  args?: string[];
+  format?: AgentFormat;
+}
+
+/** An agent ready to start: the spec with every field filled in, and a name for messages. */
+export interface AgentConfig {
+  name: string;
+  command: string;
+  args: string[];
+  format: AgentFormat;
+}
 
 /**
  * Built-in agents. `args` are fixed: the prompt always goes on stdin, never on the command line,
@@ -23,17 +42,28 @@ export const AGENTS = {
     args: ["exec", "--full-auto", "-"],
     format: "text",
   },
-};
+} as const satisfies Record<string, Required<AgentSpec>>;
 
-/** @param {string | { command: string, args?: string[], format?: "text" | "claude-stream" } | undefined} agent */
-export function agentConfig(agent = "claude") {
+/** The name of a built-in agent. */
+export type AgentName = keyof typeof AGENTS;
+
+/** A built-in agent by name (any other name throws), or your own command. */
+export function agentConfig(agent: AgentName | (string & {}) | AgentSpec = "claude"): AgentConfig {
   if (typeof agent === "string") {
-    const a = AGENTS[agent];
-    if (!a) throw new Error(`Unknown agent "${agent}". Use one of ${Object.keys(AGENTS).join(", ")} or { command, args }.`);
-    return { ...a, name: agent };
+    if (!Object.hasOwn(AGENTS, agent)) {
+      throw new Error(`Unknown agent "${agent}". Use one of ${Object.keys(AGENTS).join(", ")} or { command, args }.`);
+    }
+    const a = AGENTS[agent as AgentName];
+    return { command: a.command, args: [...a.args], format: a.format, name: agent };
   }
   if (!agent || typeof agent.command !== "string") throw new Error("agent must be a name or { command, args }");
   return { args: [], format: "text", ...agent, name: path.basename(agent.command) };
+}
+
+/** Where a command was found, and whether it must be started through the shell (a Windows .cmd). */
+export interface FoundCommand {
+  file: string;
+  shell: boolean;
 }
 
 /**
@@ -41,7 +71,11 @@ export function agentConfig(agent = "claude") {
  * start through the shell; the args are fixed (see AGENTS) and quoted, and the prompt goes on
  * stdin, so the shell never sees anything the person typed.
  */
-export function resolveCommand(command, env = process.env, platform = process.platform) {
+export function resolveCommand(
+  command: string,
+  env: NodeJS.ProcessEnv = process.env,
+  platform: NodeJS.Platform = process.platform,
+): FoundCommand | null {
   if (path.isAbsolute(command)) return fs.existsSync(command) ? { file: command, shell: /\.(cmd|bat)$/i.test(command) } : null;
   const dirs = String(env.PATH ?? env.Path ?? "").split(path.delimiter).filter(Boolean);
   const exts = platform === "win32" ? [".exe", ".cmd", ".bat", ""] : [""];
@@ -57,7 +91,7 @@ export function resolveCommand(command, env = process.env, platform = process.pl
 }
 
 /** The prompt the agent gets. */
-export function buildPrompt(edit, { relFile, usesTallao }) {
+export function buildPrompt(edit: Edit, { relFile, usesTallao }: { relFile: string; usesTallao: boolean }): string {
   const where = `<${edit.tag}> at line ${edit.line}${edit.column ? `, column ${edit.column}` : ""}`;
   const lines = [
     `You are editing a SvelteKit project written with Svelte 5${usesTallao ? " and the tallao UI kit" : ""}.`,
@@ -91,22 +125,37 @@ export function buildPrompt(edit, { relFile, usesTallao }) {
  * CLAUDECODE is set and a new `claude` refuses to start ("nested session"); the agent Studio
  * starts is a separate run on purpose, so that marker is dropped.
  */
-export function childEnv(env = process.env) {
-  const out = { ...env, TALLAO_STUDIO: "1" };
+export function childEnv(env: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
+  const out: NodeJS.ProcessEnv = { ...env, TALLAO_STUDIO: "1" };
   delete out.CLAUDECODE;
   return out;
 }
 
-function quoteForCmd(arg) {
+function quoteForCmd(arg: string): string {
   return /^[\w\-.,=/:]+$/.test(arg) ? arg : `"${arg.replace(/"/g, '""')}"`;
 }
 
+/** The parts of a Claude Code stream-json event this reads. */
+interface ClaudeEvent {
+  type?: string;
+  result?: unknown;
+  message?: { content?: unknown };
+}
+
+interface ClaudeContent {
+  type?: string;
+  text?: string;
+  name?: string;
+  input?: { file_path?: string; path?: string; pattern?: string };
+}
+
 /** One stream-json event of Claude Code → a line for the overlay, or null. */
-export function describeClaudeEvent(ev) {
-  if (!ev || typeof ev !== "object") return null;
+export function describeClaudeEvent(event: unknown): string | null {
+  if (!event || typeof event !== "object") return null;
+  const ev = event as ClaudeEvent;
   if (ev.type === "assistant" && Array.isArray(ev.message?.content)) {
-    const out = [];
-    for (const c of ev.message.content) {
+    const out: string[] = [];
+    for (const c of ev.message.content as ClaudeContent[]) {
       if (c.type === "text" && c.text?.trim()) out.push(c.text.trim());
       if (c.type === "tool_use") {
         const target = c.input?.file_path ?? c.input?.path ?? c.input?.pattern ?? "";
@@ -119,13 +168,23 @@ export function describeClaudeEvent(ev) {
   return null;
 }
 
-/**
- * Runs the agent once.
- * @param {{ config: ReturnType<typeof agentConfig>, prompt: string, cwd: string, signal: AbortSignal,
- *   onLine: (text: string) => void, timeoutMs?: number }} o
- * @returns {Promise<{ ok: boolean, message: string }>}
- */
-export function runAgent({ config, prompt, cwd, signal, onLine, timeoutMs = 10 * 60 * 1000 }) {
+export interface RunOptions {
+  config: AgentConfig;
+  prompt: string;
+  cwd: string;
+  signal: AbortSignal;
+  onLine: (text: string) => void;
+  /** Default 10 minutes. */
+  timeoutMs?: number;
+}
+
+export interface RunResult {
+  ok: boolean;
+  message: string;
+}
+
+/** Runs the agent once. */
+export function runAgent({ config, prompt, cwd, signal, onLine, timeoutMs = 10 * 60 * 1000 }: RunOptions): Promise<RunResult> {
   const found = resolveCommand(config.command);
   if (!found) {
     return Promise.resolve({ ok: false, message: `"${config.command}" was not found on PATH. Install it or set the agent option.` });
@@ -147,7 +206,7 @@ export function runAgent({ config, prompt, cwd, signal, onLine, timeoutMs = 10 *
     const timer = setTimeout(kill, timeoutMs);
 
     child.stdout.setEncoding("utf8");
-    child.stdout.on("data", (chunk) => {
+    child.stdout.on("data", (chunk: string) => {
       buf += chunk;
       let i;
       while ((i = buf.indexOf("\n")) >= 0) {
@@ -155,7 +214,7 @@ export function runAgent({ config, prompt, cwd, signal, onLine, timeoutMs = 10 *
         buf = buf.slice(i + 1);
         if (!line) continue;
         if (config.format === "claude-stream") {
-          let ev;
+          let ev: ClaudeEvent;
           try {
             ev = JSON.parse(line);
           } catch {
@@ -172,7 +231,7 @@ export function runAgent({ config, prompt, cwd, signal, onLine, timeoutMs = 10 *
       }
     });
     child.stderr.setEncoding("utf8");
-    child.stderr.on("data", (c) => (errTail = (errTail + c).slice(-2000)));
+    child.stderr.on("data", (c: string) => (errTail = (errTail + c).slice(-2000)));
     child.on("error", (e) => {
       clearTimeout(timer);
       resolve({ ok: false, message: `Could not start ${config.name}: ${e.message}` });
