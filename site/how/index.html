@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>How it works · tallao Studio</title>
+    <meta name="description" content="Select an element on your running Svelte page, say what should change, and your coding agent edits the .svelte source. Vite reloads the page." />
+    <link rel="canonical" href="https://tallao-ui.github.io/tallao-studio/how/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="How it works · tallao Studio" />
+    <meta property="og:description" content="Select an element on your running Svelte page, say what should change, and your coding agent edits the .svelte source. Vite reloads the page." />
+    <meta property="og:image" content="https://tallao-ui.github.io/tallao-studio/og.png" />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="640" />
+    <meta property="og:image:alt" content="tallao Studio: a page wireframe with one card selected and its source line, next to the words Point at your running Svelte page. Your coding agent edits the source." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://tallao-ui.github.io/tallao-studio/og.png" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#2b1163" />
+    <link rel="icon" href="../brand/tallao-mark-32.png" type="image/png" sizes="32x32" />
+    <link rel="icon" href="../brand/tallao-mark-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="../brand/tallao-mark-180.png" />
+    <link rel="preload" href="../fonts/urbanist.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="../fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
+    <script>document.documentElement.classList.add("js");</script>
+    <link rel="stylesheet" href="../styles.css" />
+  </head>
+  <body data-page="how">
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="top">
+      <a class="home" href="../"><img src="../brand/tallao-mark-64.png" width="22" height="22" alt="" decoding="async" />tallao Studio</a>
+      <a class="mini" href="../" aria-label="All sections"><svg viewBox="0 0 155 100" aria-hidden="true"><rect x="0" y="0" width="155" height="8" rx="1.5" class="deco" vector-effect="non-scaling-stroke" /><rect x="0" y="12" width="99.2" height="44" rx="1.5" class="on" vector-effect="non-scaling-stroke" /><rect x="103.9" y="12" width="51.1" height="18" rx="1.5" class="" vector-effect="non-scaling-stroke" /><rect x="103.9" y="33" width="51.1" height="23" rx="1.5" class="deco" vector-effect="non-scaling-stroke" /><rect x="0" y="60" width="48.8" height="40" rx="1.5" class="" vector-effect="non-scaling-stroke" /><rect x="53.1" y="60" width="48.8" height="40" rx="1.5" class="" vector-effect="non-scaling-stroke" /><rect x="106.2" y="60" width="48.8" height="40" rx="1.5" class="" vector-effect="non-scaling-stroke" /></svg></a>
+      <a class="next" href="../agents/"><span>Next</span>Agents</a>
+    </header>
+    <main id="main">
+      <section class="lead">
+        <div>
+          <h1 class="two"><span>Point at it.</span><span>Say what changes.</span></h1>
+          <p>Four steps from a click on the page to an edited source file, without leaving the browser.</p>
+        </div>
+      </section>
+      <div class="body">
+        <div class="demo" aria-hidden="true">
+          <div class="win">
+            <div class="win-bar"><i></i><i></i><i></i><span>localhost:5173</span></div>
+            <div class="win-body">
+              <p class="d-h">Release checklist</p>
+              <div class="d-card">
+                <p class="d-t">Nightly build</p>
+                <p class="d-s">184 of 187 checks passed.</p>
+                <span class="d-btn"><span class="old">Re-run</span><span class="new">Run again</span><span class="d-sel"></span><span class="d-chip">&lt;Button&gt; src/routes/+page.svelte:16</span></span>
+              </div>
+            </div>
+          </div>
+          <div class="pnl">
+            <p class="p-t">tallao Studio</p>
+            <p class="p-w">&lt;Button&gt; src/routes/+page.svelte:16:6</p>
+            <p class="p-l">What should change?</p>
+            <div class="p-box"><span class="p-type" data-text="Rename this button to “Run again”."></span></div>
+            <div class="p-log">
+              <span class="l1">→ Edit src/routes/+page.svelte</span>
+              <span class="l2 del">- &lt;Button size="sm"&gt;Re-run&lt;/Button&gt;</span>
+              <span class="l3 add">+ &lt;Button size="sm"&gt;Run again&lt;/Button&gt;</span>
+              <span class="l4">✓ Done. The page reloaded by itself.</span>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <ol class="steps">
+            <li data-step="1"><h3>Select</h3><p>Click <b>◎ Studio</b> or press <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>, then hover. Studio outlines the element and names its place in your source, even when it sits inside a library component.</p></li>
+            <li data-step="2"><h3>Ask</h3><p>Say what should change, in your words. <kbd>Ctrl</kbd>+<kbd>Enter</kbd> sends it with the file, the line and the element.</p></li>
+            <li data-step="3"><h3>Your agent edits</h3><p>Claude Code, Codex or any command gets the prompt on stdin and edits the <code>.svelte</code> file. Its progress streams into the panel.</p></li>
+            <li data-step="5"><h3>The page updates</h3><p>Vite reloads what changed. No copy and paste, no hunting for the file, no switching windows.</p></li>
+          </ol>
+        </div>
+        <p class="note">Svelte 5 marks every element with its source location in development. Studio reads that mark, so a click on a tallao Button lands on the page that uses it, not in <code>node_modules</code>.</p>
+      </div>
+    </main>
+    <footer class="foot">
+      <nav aria-label="Footer">
+        <a href="../">All sections</a>
+        <a href="https://github.com/tallao-ui/tallao-studio">GitHub</a>
+        <a href="https://github.com/tallao-ui/tallao">tallao kit</a>
+        <a href="https://github.com/tallao-ui/tallao-studio/blob/main/LICENSE">MIT licence</a>
+      </nav>
+      <p>Fonts: Urbanist, Inter and JetBrains Mono, SIL OFL 1.1.</p>
+    </footer>
+    <script src="../app.js" defer></script>
+  </body>
+</html>
