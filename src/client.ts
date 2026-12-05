@@ -1,6 +1,54 @@
 // tallao Studio overlay. Served by the Vite plugin in dev only; plain DOM in a shadow root so it
 // neither takes nor leaks styles. Svelte 5 marks every element in dev with `__svelte_meta.loc`
 // ({ file, line, column }); that is how a click on the page becomes a place in the source.
+// Compiled to dist/client.js; the plugin fills in the config placeholder when it serves it.
+
+/** What the plugin writes into the script: the endpoint, its token, the agent and the shortcut. */
+interface StudioConfig {
+  token: string;
+  prefix: string;
+  agent: string;
+  shortcut: string;
+}
+
+/** Svelte's dev metadata on an element: where it is in the source, and the component stack. */
+interface SvelteLoc {
+  file: string;
+  line: number;
+  column: number;
+}
+interface SvelteParent {
+  file?: string;
+  line?: number;
+  column?: number;
+  componentTag?: string;
+  parent?: SvelteParent;
+}
+interface SvelteMeta {
+  loc?: SvelteLoc;
+  parent?: SvelteParent;
+}
+
+/** The element the person picked, and its place in the project's source. */
+interface Picked {
+  el: Element;
+  loc: SvelteLoc;
+  tag: string;
+}
+
+/** One line of the endpoint's stream (see the plugin's `emit`). */
+type StreamEvent = { type: "start"; file: string; agent: string } | { type: "log" | "done" | "error"; text: string };
+
+declare global {
+  interface Window {
+    __tallaoStudio?: boolean;
+  }
+  interface Element {
+    __svelte_meta?: SvelteMeta;
+  }
+}
+
+declare const __TALLAO_STUDIO_CONFIG__: StudioConfig;
 const CONFIG = __TALLAO_STUDIO_CONFIG__;
 
 if (!window.__tallaoStudio) {
@@ -68,20 +116,21 @@ function start() {
 <button type="button" class="pill" aria-pressed="false" title="Select an element to change (${escapeHtml(CONFIG.shortcut)})">◎ Studio</button>`;
   document.documentElement.append(host);
 
-  const $ = (s) => root.querySelector(s);
-  const pill = $(".pill"), box = $(".box"), tag = $(".tag"), panel = $(".panel");
-  const where = $(".where"), input = $("#ts-request"), send = $(".send"), cancel = $(".cancel");
+  // Every element below is in the markup above, so a lookup always finds it.
+  const $ = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector(s) as T;
+  const pill = $<HTMLButtonElement>(".pill"), box = $(".box"), tag = $(".tag"), panel = $(".panel");
+  const where = $(".where"), input = $<HTMLTextAreaElement>("#ts-request"), send = $<HTMLButtonElement>(".send"), cancel = $<HTMLButtonElement>(".cancel");
   const status = $(".status"), log = $(".log");
 
   let selecting = false;
-  let selected = null; // { el, loc }
-  let ctrl = null;
+  let selected: Picked | null = null;
+  let ctrl: AbortController | null = null;
 
   // The place in the project's own source. An element rendered inside a library component
   // (a tallao <Button>) points into node_modules; Svelte's dev stack (`parent`) leads to where
   // the page uses that component, and that is the line to change.
-  const outside = (f) => /(^|[\\/])node_modules[\\/]/.test(String(f));
-  function metaOf(el) {
+  const outside = (f: unknown) => /(^|[\\/])node_modules[\\/]/.test(String(f));
+  function metaOf(el: Element | null): Picked | null {
     for (let n = el; n && n !== document.documentElement; n = n.parentElement) {
       const meta = n.__svelte_meta;
       if (!meta?.loc?.file) continue;
@@ -95,7 +144,7 @@ function start() {
     return null;
   }
 
-  function show({ el, loc, tag: name }) {
+  function show({ el, loc, tag: name }: Picked) {
     const r = el.getBoundingClientRect();
     Object.assign(box.style, { display: "block", left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
     tag.textContent = `<${name}> ${shortFile(loc.file)}:${loc.line}`;
@@ -106,23 +155,23 @@ function start() {
     tag.style.display = "none";
   }
 
-  function setSelecting(on) {
+  function setSelecting(on: boolean) {
     selecting = on;
     pill.setAttribute("aria-pressed", String(on));
     document.documentElement.style.cursor = on ? "crosshair" : "";
     if (!on && !selected) hide();
   }
 
-  function onMove(e) {
+  function onMove(e: PointerEvent) {
     if (!selecting || e.composedPath().includes(host)) return;
-    const m = metaOf(e.target);
+    const m = metaOf(e.target as Element | null);
     if (m) show(m);
     else hide();
   }
 
-  function onClick(e) {
+  function onClick(e: MouseEvent) {
     if (!selecting || e.composedPath().includes(host)) return;
-    const m = metaOf(e.target);
+    const m = metaOf(e.target as Element | null);
     if (!m) return;
     e.preventDefault();
     e.stopPropagation();
@@ -177,7 +226,7 @@ function start() {
         signal: ctrl.signal,
       });
       if (!res.ok || !res.body) {
-        const j = await res.json().catch(() => ({}));
+        const j: { error?: string } = await res.json().catch(() => ({}));
         throw new Error(j.error ?? `HTTP ${res.status}`);
       }
       const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
@@ -191,7 +240,7 @@ function start() {
           const line = buf.slice(0, i);
           buf = buf.slice(i + 1);
           if (!line.trim()) continue;
-          const ev = JSON.parse(line);
+          const ev: StreamEvent = JSON.parse(line);
           if (ev.type === "log") {
             log.textContent += (log.textContent ? "\n" : "") + ev.text;
             log.scrollTop = log.scrollHeight;
@@ -205,8 +254,9 @@ function start() {
         }
       }
     } catch (e) {
+      const err = e as { name?: string; message?: string } | null;
       status.className = "status error";
-      status.textContent = e?.name === "AbortError" ? "Stopped." : String(e?.message ?? e);
+      status.textContent = err?.name === "AbortError" ? "Stopped." : String(err?.message ?? e);
     } finally {
       ctrl = null;
       send.textContent = `Send to ${CONFIG.agent}`;
@@ -243,7 +293,7 @@ function start() {
   addEventListener("scroll", () => selected && panel.classList.contains("open") && show(selected), true);
 }
 
-function matchesShortcut(e, spec) {
+function matchesShortcut(e: KeyboardEvent, spec: string): boolean {
   const parts = String(spec).toLowerCase().split("+");
   const key = parts.pop();
   return (
@@ -254,12 +304,17 @@ function matchesShortcut(e, spec) {
   );
 }
 
-function shortFile(f) {
+function shortFile(f: unknown): string {
   const s = String(f).replace(/\\/g, "/");
   const i = s.lastIndexOf("/src/");
   return i >= 0 ? s.slice(i + 1) : s;
 }
 
-function escapeHtml(s) {
-  return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const HTML_ESCAPES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+
+function escapeHtml(s: unknown): string {
+  return String(s).replace(/[&<>"']/g, (c) => HTML_ESCAPES[c]);
 }
+
+// A module, so the declarations above stay out of the page's global scope.
+export {};
