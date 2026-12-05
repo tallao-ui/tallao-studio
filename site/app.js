@@ -19,7 +19,8 @@
       stage.classList.toggle("source", view === "source");
       for (const b of buttons) b.setAttribute("aria-pressed", String(b.dataset.view === view));
     };
-    for (const b of buttons) b.addEventListener("click", () => setView(b.dataset.view));
+    // once stage3d.js runs WebGL, it owns the switch
+    for (const b of buttons) b.addEventListener("click", () => stage.classList.contains("three") || setView(b.dataset.view));
 
     // the status line cycles through what Studio prints while it works
     const status = $(".status span");
@@ -36,6 +37,7 @@
       a.addEventListener("mouseenter", show);
       a.addEventListener("focus", show);
     }
+    stage.addEventListener("blockhover", (e) => say(`studio: ${e.detail.replace(" src/", " at src/")}`));
     let i = 0, hold = 0;
     function say(text) {
       hold = Date.now() + 4000;
