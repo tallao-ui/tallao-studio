@@ -2,27 +2,39 @@
 // hands a selected element and a request to the coding agent. Nothing reaches a build.
 import crypto from "node:crypto";
 import fs from "node:fs";
+import type { IncomingMessage, ServerResponse } from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { agentConfig, buildPrompt, runAgent } from "./agent.js";
-import { checkRequest, isLoopbackHost, parseEdit, resolveSource } from "./guard.js";
+import type { Plugin } from "vite";
+import { agentConfig, buildPrompt, runAgent, type AgentName, type AgentSpec } from "./agent.ts";
+import { checkRequest, isLoopbackHost, parseEdit, resolveSource, type Edit } from "./guard.ts";
+
+export interface TallaoStudioOptions {
+  /**
+   * The coding agent that makes the change: "claude" (Claude Code, default), "codex"
+   * (experimental) or your own command. The prompt is written to its stdin.
+   */
+  agent?: AgentName | AgentSpec;
+  /** Toggles element selection. Default "Alt+Shift+S". */
+  shortcut?: string;
+  /** Default true; TALLAO_STUDIO_DISABLE=1 also turns it off. */
+  enabled?: boolean;
+  /** How long one change may take before the agent is stopped. Default 10 minutes. */
+  timeoutMs?: number;
+}
 
 const PREFIX = "/__tallao_studio";
+// The overlay, compiled next to this file (dist/client.js); served as text with its config filled in.
 const CLIENT = fs.readFileSync(fileURLToPath(new URL("./client.js", import.meta.url)), "utf8");
 const MAX_BODY = 16 * 1024;
 // The module every dev page loads; the overlay is imported from it.
 const VITE_CLIENT = /\/vite\/dist\/client\/(client|bundledDevClient)\.mjs$/;
 
 /**
- * @param {{
- *   agent?: "claude" | "codex" | { command: string, args?: string[], format?: "text" | "claude-stream" },
- *   shortcut?: string,
- *   enabled?: boolean,
- *   timeoutMs?: number,
- * }} [options]
- * @returns {import("vite").Plugin}
+ * tallao Studio: select an element in the running page, say what should change, and your
+ * coding agent edits the .svelte source. Dev server only.
  */
-export function tallaoStudio(options = {}) {
+export function tallaoStudio(options: TallaoStudioOptions = {}): Plugin {
   const enabled = options.enabled ?? process.env.TALLAO_STUDIO_DISABLE !== "1";
   const config = agentConfig(options.agent);
   const token = crypto.randomBytes(24).toString("hex");
@@ -34,7 +46,7 @@ export function tallaoStudio(options = {}) {
     JSON.stringify({ token, prefix: PREFIX, agent: config.name, shortcut: options.shortcut ?? "Alt+Shift+S" }),
   );
 
-  function usesTallao() {
+  function usesTallao(): boolean {
     try {
       const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
       return Boolean(pkg.dependencies?.tallao || pkg.devDependencies?.tallao);
@@ -43,17 +55,17 @@ export function tallaoStudio(options = {}) {
     }
   }
 
-  const send = (res, status, obj) => {
+  const send = (res: ServerResponse, status: number, obj: unknown) => {
     res.statusCode = status;
     res.setHeader("content-type", "application/json");
     res.end(JSON.stringify(obj));
   };
 
-  function readBody(req) {
+  function readBody(req: IncomingMessage): Promise<string> {
     return new Promise((resolve, reject) => {
       let size = 0;
-      const chunks = [];
-      req.on("data", (c) => {
+      const chunks: Buffer[] = [];
+      req.on("data", (c: Buffer) => {
         size += c.length;
         if (size > MAX_BODY) {
           reject(new Error("Body too large"));
@@ -91,7 +103,8 @@ export function tallaoStudio(options = {}) {
           if (!isLoopbackHost(req.headers.host)) return send(res, 403, { error: "Studio only answers on localhost" });
           res.setHeader("content-type", "text/javascript; charset=utf-8");
           res.setHeader("cache-control", "no-store");
-          return res.end(client);
+          res.end(client);
+          return;
         }
 
         if (url !== "/edit") return next();
@@ -100,10 +113,10 @@ export function tallaoStudio(options = {}) {
         if (refused) return send(res, refused.status, { error: refused.message });
         if (running) return send(res, 409, { error: "The agent is already working on another change." });
 
-        let edit;
+        let edit: Edit;
         try {
           const parsed = parseEdit(JSON.parse(await readBody(req)));
-          if (parsed.error) return send(res, 400, { error: parsed.error });
+          if (parsed.error !== undefined) return send(res, 400, { error: parsed.error });
           edit = parsed.value;
         } catch (e) {
           return send(res, 400, { error: e instanceof Error ? e.message : "Bad body" });
@@ -121,7 +134,7 @@ export function tallaoStudio(options = {}) {
         res.setHeader("content-type", "application/x-ndjson; charset=utf-8");
         res.setHeader("cache-control", "no-store");
         res.setHeader("x-content-type-options", "nosniff");
-        const emit = (obj) => {
+        const emit = (obj: { type: string; [key: string]: unknown }) => {
           if (!res.writableEnded) res.write(JSON.stringify(obj) + "\n");
         };
 

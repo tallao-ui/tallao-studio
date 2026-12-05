@@ -246,6 +246,7 @@ roadmap.
 `example/` is a small SvelteKit 3 + tallao page wired to Studio:
 
 ```sh
+pnpm install && pnpm build  # Studio itself: compiles src/ (TypeScript) to dist/
 cd example
 pnpm install --ignore-workspace
 pnpm dev                    # http://localhost:4420
@@ -253,7 +254,10 @@ node smoke.mjs              # end-to-end check with a scripted agent
 node smoke.mjs --claude     # the same with the real Claude Code (uses your account)
 ```
 
-Tests: `pnpm test` (Node's test runner; CI on Ubuntu and Windows).
+Studio is written in TypeScript (`src/`); `pnpm build` compiles it to `dist/`, which is what the
+package ships, with its type declarations. `pnpm check` type-checks the sources and the tests;
+`pnpm test` builds and runs Node's test runner on the `.ts` files as they are (Node 22.18 or later
+strips the types). CI runs both on Ubuntu and Windows.
 
 ## Roadmap
 

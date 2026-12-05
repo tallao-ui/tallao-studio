@@ -3,10 +3,10 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { checkRequest, isLoopbackHost, parseEdit, resolveSource } from "../src/guard.js";
+import { checkRequest, isLoopbackHost, parseEdit, resolveSource } from "../src/guard.ts";
 
 const TOKEN = "a".repeat(48);
-const ok = (over = {}) => ({
+const ok = (over: Record<string, string | undefined> = {}) => ({
   method: "POST",
   headers: {
     host: "localhost:5173",
@@ -27,14 +27,14 @@ test("a same-origin JSON POST with the token passes", () => {
 });
 
 test("everything else is refused", () => {
-  assert.equal(checkRequest({ ...ok(), method: "GET" }, TOKEN).status, 405);
-  assert.equal(checkRequest(ok({ host: "192.168.1.4:5173", origin: "http://192.168.1.4:5173" }), TOKEN).status, 403);
-  assert.equal(checkRequest(ok({ origin: "https://evil.com" }), TOKEN).status, 403);
-  assert.equal(checkRequest(ok({ origin: undefined }), TOKEN).status, 403);
-  assert.equal(checkRequest(ok({ origin: "null" }), TOKEN).status, 403);
-  assert.equal(checkRequest(ok({ "content-type": "text/plain" }), TOKEN).status, 415);
-  assert.equal(checkRequest(ok({ "x-tallao-studio-token": "b".repeat(48) }), TOKEN).status, 403);
-  assert.equal(checkRequest(ok({ "x-tallao-studio-token": undefined }), TOKEN).status, 403);
+  assert.equal(checkRequest({ ...ok(), method: "GET" }, TOKEN)!.status, 405);
+  assert.equal(checkRequest(ok({ host: "192.168.1.4:5173", origin: "http://192.168.1.4:5173" }), TOKEN)!.status, 403);
+  assert.equal(checkRequest(ok({ origin: "https://evil.com" }), TOKEN)!.status, 403);
+  assert.equal(checkRequest(ok({ origin: undefined }), TOKEN)!.status, 403);
+  assert.equal(checkRequest(ok({ origin: "null" }), TOKEN)!.status, 403);
+  assert.equal(checkRequest(ok({ "content-type": "text/plain" }), TOKEN)!.status, 415);
+  assert.equal(checkRequest(ok({ "x-tallao-studio-token": "b".repeat(48) }), TOKEN)!.status, 403);
+  assert.equal(checkRequest(ok({ "x-tallao-studio-token": undefined }), TOKEN)!.status, 403);
 });
 
 test("only .svelte files inside the project, outside node_modules", () => {
@@ -60,7 +60,7 @@ test("only .svelte files inside the project, outside node_modules", () => {
 test("edit bodies", () => {
   const good = parseEdit({ file: "src/a.svelte", line: 3, column: 2, tag: "Button", text: "  Save \n now ", request: " bigger " });
   assert.deepEqual(good.value, { file: "src/a.svelte", line: 3, column: 2, tag: "Button", text: "Save now", request: "bigger" });
-  assert.equal(parseEdit({ file: "a.svelte", line: 1, tag: "<script>", request: "x" }).value.tag, "element");
+  assert.equal(parseEdit({ file: "a.svelte", line: 1, tag: "<script>", request: "x" }).value!.tag, "element");
   assert.ok(parseEdit(null).error);
   assert.ok(parseEdit({ file: "a.svelte", line: 0, request: "x" }).error);
   assert.ok(parseEdit({ file: "a.svelte", line: 1, request: "  " }).error);
