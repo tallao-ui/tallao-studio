@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Security · tallao Studio</title>
+    <meta name="description" content="tallao Studio starts an agent on your machine, so it accepts a request only from your own dev page, with a token, for a .svelte file in your project." />
+    <link rel="canonical" href="https://tallao-ui.github.io/tallao-studio/security/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Security · tallao Studio" />
+    <meta property="og:description" content="tallao Studio starts an agent on your machine, so it accepts a request only from your own dev page, with a token, for a .svelte file in your project." />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#2b1163" />
+    <link rel="icon" href="../brand/tallao-mark-32.png" type="image/png" sizes="32x32" />
+    <link rel="icon" href="../brand/tallao-mark-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="../brand/tallao-mark-180.png" />
+    <link rel="preload" href="../fonts/urbanist.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="../fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
+    <script>document.documentElement.classList.add("js");</script>
+    <link rel="stylesheet" href="../styles.css" />
+  </head>
+  <body data-page="security">
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="top">
+      <a class="home" href="../"><img src="../brand/tallao-mark-64.png" width="22" height="22" alt="" decoding="async" />tallao Studio</a>
+      <a class="mini" href="../" aria-label="All sections"><svg viewBox="0 0 155 100" aria-hidden="true"><rect x="0" y="0" width="155" height="8" rx="1.5" class="deco" vector-effect="non-scaling-stroke" /><rect x="0" y="12" width="99.2" height="44" rx="1.5" class="" vector-effect="non-scaling-stroke" /><rect x="103.9" y="12" width="51.1" height="18" rx="1.5" class="" vector-effect="non-scaling-stroke" /><rect x="103.9" y="33" width="51.1" height="23" rx="1.5" class="deco" vector-effect="non-scaling-stroke" /><rect x="0" y="60" width="48.8" height="40" rx="1.5" class="" vector-effect="non-scaling-stroke" /><rect x="53.1" y="60" width="48.8" height="40" rx="1.5" class="on" vector-effect="non-scaling-stroke" /><rect x="106.2" y="60" width="48.8" height="40" rx="1.5" class="" vector-effect="non-scaling-stroke" /></svg></a>
+      <a class="next" href="../start/"><span>Next</span>Get started</a>
+    </header>
+    <main id="main">
+      <section class="lead">
+        <div>
+          <h1 class="two"><span>Strict,</span><span>because it starts an agent.</span></h1>
+          
+        </div>
+      </section>
+      <div class="body">
+        <div class="panel">
+          <h2>A request is accepted only when all four checks pass</h2>
+          <ul class="checks">
+            <li><b>Loopback host</b><span>localhost, 127.0.0.1, [::1] or *.localhost. Not your network, even with <code>vite --host</code>, and not DNS rebinding.</span></li>
+            <li><b>Same origin</b><span>The request comes from the dev server's own page, never from another site open in your browser.</span></li>
+            <li><b>JSON and a token</b><span>A JSON <code>POST</code> carrying a random token minted by this server process.</span></li>
+            <li><b>Project files only</b><span>A <code>.svelte</code> file inside your project and outside <code>node_modules</code>.</span></li>
+          </ul>
+        </div>
+        <div class="grid3">
+          <article class="panel"><h3>No shell</h3><p>Your words reach the agent on stdin, never through a shell command line.</p></article>
+          <article class="panel"><h3>One at a time</h3><p>One change runs at once, with a hard limit of 10 minutes. Stop kills the agent straight away.</p></article>
+          <article class="panel"><h3>Dev only</h3><p>The plugin is <code>apply: "serve"</code>. It does not exist in <code>vite build</code>, so nothing of it reaches production.</p></article>
+        </div>
+      </div>
+    </main>
+    <footer class="foot">
+      <nav aria-label="Footer">
+        <a href="../">All sections</a>
+        <a href="https://github.com/tallao-ui/tallao-studio">GitHub</a>
+        <a href="https://github.com/tallao-ui/tallao">tallao kit</a>
+        <a href="https://github.com/tallao-ui/tallao-studio/blob/main/LICENSE">MIT licence</a>
+      </nav>
+      <p>Fonts: Urbanist, Inter and JetBrains Mono, SIL OFL 1.1.</p>
+    </footer>
+    <script src="../app.js" defer></script>
+  </body>
+</html>
