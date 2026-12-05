@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Agents · tallao Studio</title>
+    <meta name="description" content="tallao Studio runs the coding agent you already use: Claude Code by default, Codex CLI experimentally, or any command that reads a prompt on stdin." />
+    <link rel="canonical" href="https://tallao-ui.github.io/tallao-studio/agents/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Agents · tallao Studio" />
+    <meta property="og:description" content="tallao Studio runs the coding agent you already use: Claude Code by default, Codex CLI experimentally, or any command that reads a prompt on stdin." />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#2b1163" />
+    <link rel="icon" href="../brand/tallao-mark-32.png" type="image/png" sizes="32x32" />
+    <link rel="icon" href="../brand/tallao-mark-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="../brand/tallao-mark-180.png" />
+    <link rel="preload" href="../fonts/urbanist.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="../fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
+    <script>document.documentElement.classList.add("js");</script>
+    <link rel="stylesheet" href="../styles.css" />
+  </head>
+  <body data-page="agents">
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="top">
+      <a class="home" href="../"><img src="../brand/tallao-mark-64.png" width="22" height="22" alt="" decoding="async" />tallao Studio</a>
+      <a class="mini" href="../" aria-label="All sections"><svg viewBox="0 0 155 100" aria-hidden="true"><rect x="0" y="0" width="155" height="8" rx="1.5" class="deco" vector-effect="non-scaling-stroke" /><rect x="0" y="12" width="99.2" height="44" rx="1.5" class="" vector-effect="non-scaling-stroke" /><rect x="103.9" y="12" width="51.1" height="18" rx="1.5" class="" vector-effect="non-scaling-stroke" /><rect x="103.9" y="33" width="51.1" height="23" rx="1.5" class="deco" vector-effect="non-scaling-stroke" /><rect x="0" y="60" width="48.8" height="40" rx="1.5" class="on" vector-effect="non-scaling-stroke" /><rect x="53.1" y="60" width="48.8" height="40" rx="1.5" class="" vector-effect="non-scaling-stroke" /><rect x="106.2" y="60" width="48.8" height="40" rx="1.5" class="" vector-effect="non-scaling-stroke" /></svg></a>
+      <a class="next" href="../security/"><span>Next</span>Security</a>
+    </header>
+    <main id="main">
+      <section class="lead">
+        <div>
+          <h1 class="two"><span>Bring the agent</span><span>you already use.</span></h1>
+          
+        </div>
+      </section>
+      <div class="body">
+        <div class="grid3">
+          <article class="panel"><span class="tag ok">Default</span><h3>Claude Code</h3><p>Runs <code>claude -p</code> with edits accepted and progress as <code>stream-json</code>. A tool that would need your approval is refused, because nobody is there to answer.</p></article>
+          <article class="panel"><span class="tag warn">Experimental</span><h3>Codex CLI</h3><p><code>agent: "codex"</code> runs <code>codex exec --full-auto -</code> with the prompt on stdin.</p></article>
+          <article class="panel"><span class="tag">Any command</span><h3>Your own</h3><p><code>{ command, args }</code>. The prompt arrives on stdin, and every line it prints shows in the panel.</p></article>
+        </div>
+        <div class="panel">
+          <h2>No model keys of ours</h2>
+          <p>Studio starts the agent you already have installed and signed in. Your keys, your plan, your limits: Studio only tells it which file, which line and which element.</p>
+          <p>With the free tallao MCP (<code>npx tallao mcp</code>) your agent reads each component's real props instead of guessing them.</p>
+        </div>
+        <p class="note">Not sure which agents you have? <code>npx tallao-studio doctor</code> tells you.</p>
+      </div>
+    </main>
+    <footer class="foot">
+      <nav aria-label="Footer">
+        <a href="../">All sections</a>
+        <a href="https://github.com/tallao-ui/tallao-studio">GitHub</a>
+        <a href="https://github.com/tallao-ui/tallao">tallao kit</a>
+        <a href="https://github.com/tallao-ui/tallao-studio/blob/main/LICENSE">MIT licence</a>
+      </nav>
+      <p>Fonts: Urbanist, Inter and JetBrains Mono, SIL OFL 1.1.</p>
+    </footer>
+    <script src="../app.js" defer></script>
+  </body>
+</html>
