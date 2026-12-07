@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       tallao:
-        specifier: ^0.8.0
-        version: 0.8.0(svelte@5.60.0)
+        specifier: ^0.8.5
+        version: 0.8.5(svelte@5.60.0)
     devDependencies:
       '@sveltejs/adapter-static':
         specifier: ^4.0.1
@@ -404,8 +404,8 @@ packages:
     resolution: {integrity: sha512-bDTfmx+ShVS/q+spRLZ5DEHGzdOivIMlWzapnDO/SonFmL5QhRPhs6E/RsnkIyjLYwFCctXlre0uFLFUQGoKmQ==}
     engines: {node: '>=18'}
 
-  tallao@0.8.0:
-    resolution: {integrity: sha512-ip0qpjKJ58Wn/tZFeS5iKhbM9GgTZXR/yxVxDzdH/eDvP9+QAR7qKuW2KWhfhWCP7l4tbrkJxduCqqkQtM5hNw==}
+  tallao@0.8.5:
+    resolution: {integrity: sha512-YDmT4PmHLgblA1VgTBVj1/Gw1C9LHz1Hq5OWDvfW0/ET5H+N1Nmhzkue1ud7ZXG+yMDjkov2v1yK6z58xZnZ6Q==}
     engines: {node: '>=18'}
     hasBin: true
     peerDependencies:
@@ -797,7 +797,7 @@ snapshots:
     transitivePeerDependencies:
       - '@typescript-eslint/types'
 
-  tallao@0.8.0(svelte@5.60.0):
+  tallao@0.8.5(svelte@5.60.0):
     dependencies:
       '@floating-ui/dom': 1.8.0
       svelte: 5.60.0
