@@ -25,3 +25,33 @@ jobs:
       # Builds dist/ and runs the tests on the .ts sources (Node strips the types).
       - run: pnpm test
       - run: pnpm pack --dry-run
+  # The site (site/, served by pages.yml) measured in Chromium with `tallao ux`: axe with contrast
+  # in dark and light, touch targets, sideways overflow at 320px, a focus ring on every Tab stop,
+  # reduced motion, text cut off when it runs 40% longer, console errors. It fails only when a page
+  # has more errors than ux/baseline.json accepts (all 0); the report is kept as an artifact.
+  # Skipped, with a notice, until the published tallao ships the `ux` command.
+  site-ux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - id: has
+        run: |
+          if npx -y tallao@latest manifest --json | grep -q '"ux"'; then echo "ux=1" >> "$GITHUB_OUTPUT"
+          else echo "::notice::The published tallao has no ux command yet; the site check is skipped."; fi
+      - if: steps.has.outputs.ux == '1'
+        run: |
+          npm i --no-save --no-package-lock tallao@latest playwright-core axe-core
+          npx playwright-core install --with-deps chromium
+      - if: steps.has.outputs.ux == '1'
+        run: npx tallao ux --serve site --url / --url /how/ --url /agents/ --url /questions/ --url /security/ --url /start/
+        env:
+          CI: "1"
+      - if: always() && steps.has.outputs.ux == '1'
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-ux-report
+          path: ux/out/
+          if-no-files-found: ignore
