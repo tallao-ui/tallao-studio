@@ -162,6 +162,11 @@ Claude Code session, Studio drops the `CLAUDECODE` variable so the agent starts 
 > { "mcpServers": { "tallao": { "command": "npx", "args": ["-y", "tallao", "mcp"] } } }
 > ```
 
+Studio makes one small change per click and keeps the agent fast: it does not ask it to test the
+page. When a round of changes is done, measure the pages with the kit's `npx tallao ux --url
+http://localhost:5173/<page>` (contrast, touch targets, overflow on a 320px phone, focus rings,
+reduced motion) before you ship them.
+
 <details>
 <summary><b>All options</b></summary>
 
